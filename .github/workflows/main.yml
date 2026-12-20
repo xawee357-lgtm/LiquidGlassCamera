@@ -18,7 +18,15 @@ jobs:
           rm -rf source
           mkdir -p source
           unzip -q -o LiquidGlassCamera-phone-build.zip -d source
-          ls -R source | head -50
+      - name: Fix JVM target
+        run: |
+          F=$(ls source/LiquidGlassCamera/app/build.gradle* | head -1)
+          if grep -q "compileOptions" "$F"; then
+            sed -i 's/VERSION_1_8/VERSION_17/g' "$F"
+          else
+            sed -i '0,/android {/s//android {\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }/' "$F"
+          fi
+          grep -n -A4 compileOptions "$F"
       - name: Build
         shell: bash
         run: gradle -p source/LiquidGlassCamera assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
