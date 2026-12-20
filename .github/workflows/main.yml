@@ -13,11 +13,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.9
-      - run: |
+      - name: Unzip
+        run: |
           rm -rf source
           mkdir -p source
           unzip -q -o LiquidGlassCamera-phone-build.zip -d source
-          gradle -p source/LiquidGlassCamera assembleDebug --stacktrace --console=plain
+          ls -R source | head -50
+      - name: Build
+        shell: bash
+        run: gradle -p source/LiquidGlassCamera assembleDebug --stacktrace --console=plain 2>&1 | tee build.log
+      - name: Show error
+        if: failure()
+        run: grep -A 15 "What went wrong" build.log || tail -60 build.log
       - uses: actions/upload-artifact@v4
         with:
           name: APK
