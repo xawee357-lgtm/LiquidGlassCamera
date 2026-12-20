@@ -14,8 +14,9 @@ jobs:
         with:
           gradle-version: 8.9
       - run: |
-          mkdir source
-          unzip -q LiquidGlassCamera-phone-build.zip -d source
+          rm -rf source
+          mkdir -p source
+          unzip -q -o LiquidGlassCamera-phone-build.zip -d source
           gradle -p source/LiquidGlassCamera assembleDebug --stacktrace --console=plain
       - uses: actions/upload-artifact@v4
         with:
